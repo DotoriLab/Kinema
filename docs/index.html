@@ -58,7 +58,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--step);padding:1px 
 .hero{background:var(--stage);color:var(--stage-ink);padding:56px 0 72px}
 .hero .wrap{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
 .hero h1{font-size:clamp(40px,5vw,76px);line-height:1.04;font-weight:900;margin-top:24px}
-.hero .lead{font-size:19px;color:var(--stage-ink);margin-top:28px;max-width:30em}
+.hero .lead{font-size:19px;color:var(--stage-ink);margin-top:28px;max-width:34em}
 .hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:36px}
 .hero .small{font-size:15px;color:var(--stage-soft);margin-top:16px}
 .hero .small a{color:var(--stage-ink)}
@@ -73,6 +73,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--step);padding:1px 
 .part svg{flex:none}
 .part small{display:block;color:var(--stage-soft);font-size:13px}
 .part:hover{background:#353B46}
+.part[data-part="body"]:not(.used){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .part.dragging{cursor:grabbing;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .part.used{opacity:.35;cursor:default;pointer-events:none}
 .field{margin-top:10px;background:var(--stage);position:relative}
