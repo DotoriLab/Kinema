@@ -4,11 +4,11 @@
 
 로봇을 조립하고 물리 시뮬레이션에서 강화학습으로 움직임을 가르치는 Windows용 샌드박스입니다.
 
-[![버전 v1.2.0](https://img.shields.io/badge/Kinema-v1.2.0-ff692f?labelColor=171b21)](https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0)
+[![버전 v1.2.0](https://img.shields.io/badge/Kinema-v1.2.0-ff692f?labelColor=171b21)](https://dotorilab.github.io/Kinema/)
 [![사용 허가서](https://img.shields.io/badge/License-EULA-435367?labelColor=171b21)](LICENSE.txt)
 [![공식 사이트](https://img.shields.io/badge/DotoriLab-Kinema-435367?labelColor=171b21)](https://dotorilab.github.io/Kinema/)
 
-**[Windows 설치 파일 받기](https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe)** · [화면 도감 보기](https://dotorilab.github.io/Kinema/#workflow) · [릴리스 노트](https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0)
+**[Windows 설치 파일 받기](https://dotorilab.github.io/Kinema/#install)** · [화면 도감 보기](https://dotorilab.github.io/Kinema/#workflow) · [릴리스 노트](https://dotorilab.github.io/Kinema/#releases)
 
 ## 한눈에 보기
 
