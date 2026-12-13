@@ -3,594 +3,604 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kinema: 로봇을 조립하고 학습시키는 샌드박스</title>
-<meta name="description" content="부품을 이어 붙여 로봇을 만들고, 강화학습으로 과제를 달성시켜요. 조립, 과제, 학습, 실험 노트가 한 앱에. 파이썬도 GPU도 필요 없어요.">
+<title>Kinema — 로봇을 조립하고 학습시키는 Windows 샌드박스 | DotoriLab</title>
+<meta name="description" content="로봇을 조립하고 물리 시뮬레이션에서 강화학습으로 움직임을 가르치는 Windows용 샌드박스. 조립, 과제, 학습, 실험 노트를 설치 파일 하나로 실행합니다.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dawnilove.github.io/Kinema/">
-<meta property="og:title" content="Kinema: 로봇을 조립하고 학습시키는 샌드박스">
-<meta property="og:description" content="코드 없이 조립하고, 버튼 하나로 학습하고, 지금 정책이 움직이는 모습을 3D로 봐요.">
-<meta property="og:image" content="https://dawnilove.github.io/Kinema/banner.png">
+<meta property="og:url" content="https://dotorilab.github.io/Kinema/">
+<meta property="og:title" content="Kinema — 로봇을 조립하고 학습시키는 Windows 샌드박스">
+<meta property="og:description" content="부품을 이어 붙여 로봇을 조립하고, 강화학습과 3D 정책 재생으로 움직임을 검증하는 DotoriLab 로보틱스 샌드박스.">
+<meta property="og:image" content="https://dotorilab.github.io/Kinema/banner.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-/* 앱(Kinema)과 같은 색: 검정 #121417, 주황 #FF5A1F. 면은 선 대신 밝기 차이로 나눈다 */
-:root{
-  --ground:#F4F5F7;--ink:#121417;--soft:#4F5661;--step:#E8EAED;--step2:#DDE0E5;
-  --accent:#FF5A1F;--on-accent:#121417;
-  --stage:#121417;--stage-2:#1D2128;--stage-3:#2A2F38;--stage-ink:#E8EAED;--stage-soft:#A3ABB8;
-  --sans:"Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",Consolas,"Malgun Gothic",monospace;
-  --m:clamp(16px,3vw,40px);
-}
-@media (prefers-color-scheme:dark){
-  :root{--ground:#16191E;--ink:#E8EAED;--soft:#A3ABB8;--step:#1F242B;--step2:#272D35}
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
-img{max-width:100%;height:auto;display:block}
-a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-h1,h2,h3{word-break:keep-all;letter-spacing:-.025em;margin:0}
-p{margin:0}
-code{font-family:var(--mono);font-size:.88em;background:var(--step);padding:1px 6px}
-.wrap{padding:0 var(--m);max-width:1440px;margin:0 auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:var(--accent);color:var(--on-accent);font:700 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:transform .12s,background .12s}
-.btn:hover{background:#FF7A47}.btn:active{transform:translateY(1px)}
-.btn.ghost{background:var(--stage-3);color:var(--stage-ink)}
-.btn.ghost:hover{background:#3A404B}
-.btn[disabled]{background:var(--stage-3);color:var(--stage-soft);cursor:not-allowed}
-
-/* 위 띠 */
-.bar{background:var(--stage);color:var(--stage-ink)}
-.bar .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:64px;padding-top:10px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 15px var(--mono);letter-spacing:.2em}
-.brand img{width:28px;height:28px}
-.links{display:flex;flex-wrap:wrap;gap:2px 4px;margin-right:auto}
-.links a{color:var(--stage-soft);text-decoration:none;font-size:15px;padding:6px 10px}
-.links a:hover{color:var(--stage-ink)}
-.bar .btn{min-height:40px;font-size:15px}
-
-/* 첫 화면: 왼쪽 글, 오른쪽 조립대 */
-.hero{background:var(--stage);color:var(--stage-ink);padding:56px 0 72px}
-.hero .wrap{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
-.hero h1{font-size:clamp(40px,5vw,76px);line-height:1.04;font-weight:900;margin-top:24px}
-.hero .lead{font-size:19px;color:var(--stage-ink);margin-top:28px;max-width:34em}
-.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:36px}
-.hero .small{font-size:15px;color:var(--stage-soft);margin-top:16px}
-.hero .small a{color:var(--stage-ink)}
-
-/* 조립대 (앱 조각) */
-.bench{background:var(--stage-2);padding:20px;font-size:15px}
-.bench-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.bench-top b{font-size:17px}
-.bench-top span{color:var(--stage-soft)}
-.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.part{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--stage-3);color:var(--stage-ink);border:0;padding:12px;text-align:left;font:500 15px/1.35 var(--sans);display:flex;gap:10px;align-items:center;min-height:64px;position:relative;z-index:1}
-.part svg{flex:none}
-.part small{display:block;color:var(--stage-soft);font-size:13px}
-.part:hover{background:#353B46}
-.part[data-part="body"]:not(.used){box-shadow:inset 0 0 0 1.5px var(--accent)}
-.part.dragging{cursor:grabbing;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.45)}
-.part.used{opacity:.35;cursor:default;pointer-events:none}
-.field{margin-top:10px;background:var(--stage);position:relative}
-.field.over{outline:2px solid var(--accent);outline-offset:-2px}
-.field svg{width:100%;height:auto;display:block}
-.status{margin-top:10px;min-height:1.6em;color:var(--stage-ink)}
-.status.warn{color:#FFB08F}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.controls .rate{margin-left:auto;font:500 15px var(--mono);color:var(--stage-soft)}
-.controls .rate b{color:var(--stage-ink);font-size:20px}
-.log{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.log li{background:var(--stage-3);padding:6px 8px;font:500 13px/1.4 var(--mono);color:var(--stage-soft)}
-.log li.fall{background:#3A2420;color:#FFB08F}
-.log li.win{background:#173826;color:#7FE0A9}
-.log li.now{background:var(--accent);color:var(--on-accent)}
-
-/* 섹션 */
-section{padding-top:clamp(88px,10vw,160px)}
-.sec-head h2{font-size:clamp(30px,3.6vw,48px);line-height:1.15;font-weight:900}
-.sec-head p{font-size:19px;margin-top:16px;max-width:36em}
-
-/* 화면 둘러보기 */
-.shots{display:grid;grid-template-columns:4fr 8fr;gap:40px;margin-top:40px;align-items:start}
-.modes{display:flex;flex-direction:column;gap:4px}
-.modes button{background:var(--step);border:0;color:var(--ink);text-align:left;padding:16px 18px;font:700 18px var(--sans);cursor:pointer}
-.modes button span{display:block;font:400 15px/1.5 var(--sans);color:var(--soft);margin-top:4px}
-.modes button:hover{background:var(--step2)}
-.modes button[aria-selected=true]{background:var(--ink);color:var(--ground)}
-.modes button[aria-selected=true] span{color:var(--ground);opacity:.8}
-.stage img{width:100%}
-.stage p{margin-top:12px;color:var(--soft);font-size:15px}
-
-/* 정책 재생 */
-.replay{display:grid;grid-template-columns:7fr 5fr;gap:40px;margin-top:40px;align-items:center}
-.replay ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
-.replay li{background:var(--step);padding:16px 18px}
-.replay li b{display:block;font-size:18px}
-.replay .note{margin-top:16px;font-size:15px;color:var(--soft)}
-
-/* 네 단계 띠 */
-.board{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:4px}
-.board li{display:grid;grid-template-columns:minmax(140px,3fr) 9fr;gap:24px;align-items:baseline;background:var(--step);padding:22px 24px}
-.board li b{font-size:clamp(26px,2.6vw,36px);font-weight:900;letter-spacing:-.02em}
-.board li:nth-child(3){background:var(--accent);color:var(--on-accent)}
-
-/* 비교 표 */
-.vs{width:100%;border-collapse:separate;border-spacing:0 4px;margin-top:32px;font-size:16px}
-.vs th{text-align:left;font-weight:700;padding:10px 18px;color:var(--soft)}
-.vs td{background:var(--step);padding:16px 18px;vertical-align:top}
-.vs td:first-child{font-weight:700}
-.vs td:last-child{background:var(--step2);font-weight:500}
-
-/* 기능: 두 칸 정의 목록 */
-.feats{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:40px 0 0}
-.feats div{background:var(--step);padding:24px}
-.feats dt{font-size:20px;font-weight:700}
-.feats dd{margin:8px 0 0;font-size:16px}
-
-/* AI 조언 */
-.ai{display:grid;grid-template-columns:6fr 6fr;gap:40px;margin-top:40px;align-items:start}
-.chat{background:var(--stage);color:var(--stage-ink);padding:20px;display:grid;gap:10px;font-size:16px}
-.chat p{background:var(--stage-3);padding:12px 16px;max-width:85%}
-.chat p.reply{background:var(--accent);color:var(--on-accent);justify-self:end}
-.ai .side p+p{margin-top:16px}
-
-/* 내 PC */
-.local{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.local li{padding:24px;background:var(--step)}
-.local li:first-child{grid-column:span 3;background:var(--ink);color:var(--ground);font-size:22px;font-weight:700}
-.local b{display:block;font-size:18px}
-
-/* 설치 */
-.install{background:var(--accent);color:var(--on-accent);margin-top:clamp(88px,10vw,160px);padding:72px 0}
-.install section{padding-top:0;display:grid;grid-template-columns:5fr 7fr;gap:48px}
-.install h2{font-size:clamp(30px,3.6vw,48px);font-weight:900;line-height:1.15}
-.install ol{margin:0;padding-left:1.4em;display:grid;gap:18px;font-size:17px}
-.install li>b{display:block;font-size:20px}
-svg [hidden]{display:none}
-.install table{border-collapse:collapse;margin-top:28px;width:100%;font-size:16px}
-.install th,.install td{text-align:left;padding:10px 0;vertical-align:top}
-.install th{width:7em}
-.install .note{margin-top:20px;font-size:15px}
-.install a{color:inherit}
-
-/* 문제 해결 */
-.help{display:grid;grid-template-columns:4fr 8fr;gap:40px;margin-top:0}
-.help details{background:var(--step);margin-bottom:4px}
-.help summary{cursor:pointer;padding:18px 20px;font-weight:700;font-size:18px}
-.help details p{padding:0 20px 20px;font-size:16px}
-
-/* 버전 */
-#vlist{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:4px}
-#vlist li{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;background:var(--step);padding:14px 18px}
-#vlist b{font-family:var(--mono);min-width:5em}
-#vlist .when{color:var(--soft);font-size:15px}
-
-/* 끝 */
-.final{background:var(--stage);color:var(--stage-ink);margin-top:clamp(88px,10vw,160px);padding:96px 0}
-.final .wrap{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:end}
-.final h2{font-size:clamp(40px,6vw,96px);line-height:1;font-weight:900}
-.final p{font-size:18px;color:var(--stage-soft);margin-top:20px}
-.final .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
-footer{background:var(--stage);color:var(--stage-soft);padding:0 0 48px;font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:28px;background:none}
-footer a{color:var(--stage-ink)}
-footer .copy{flex-basis:100%}
-
-@media (max-width:1024px){
-  .hero .wrap,.shots,.replay,.ai,.help,.install section,.final .wrap{grid-template-columns:1fr}
-  .final .cta{justify-content:flex-start}
-}
-@media (max-width:640px){
-  body{font-size:16px}
-  .bar .btn{margin-left:auto}
-  .links{order:3;flex-basis:100%;margin:0 0 0 -10px}
-  .links a{font-size:14px;padding:4px 10px}
-  .hero{padding:24px 0 48px}
-  .hero h1{margin-top:8px}
-  .tray{grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .part{flex-direction:column;align-items:flex-start;padding:10px;font-size:14px}
-  .part small{display:none}
-  .log{grid-template-columns:repeat(3,1fr)}
-  .board li{grid-template-columns:1fr;gap:6px;padding:18px}
-  .feats{grid-template-columns:1fr}
-  .local{grid-template-columns:1fr}
-  .local li:first-child{grid-column:auto}
-  .vs thead{display:none}
-  .vs tr{display:grid;margin-bottom:8px}
-  .vs td{padding:10px 14px}
-  .controls .rate{margin-left:0;flex-basis:100%}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bar"><div class="wrap">
-  <a class="brand" href="#top"><img src="icon.png" alt="">KINEMA</a>
-  <nav class="links" aria-label="페이지 안 이동">
-    <a href="#replay">정책 재생</a><a href="#features">기능</a><a href="#ai">AI 조언</a><a href="#install">설치</a><a href="#help">문제 해결</a><a href="#versions">이전 버전</a>
-  </nav>
-  <a class="btn" href="https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe">다운로드</a>
-</div></div>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-<header class="hero" id="top"><div class="wrap">
-  <div>
-    <h1>부품을 붙이고,<br>걷게 가르치세요</h1>
-    <p class="lead">Kinema는 부품을 이어 붙여 로봇을 만들고, 강화학습으로 과제를 달성시키는 Windows 앱이에요. 파이썬도, 개발 도구도, GPU도 필요 없어요.</p>
-    <div class="cta">
-      <a class="btn" href="https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe">Windows용 무료 다운로드</a>
+<header class="site-bar" id="top">
+  <div class="wrap bar-inner">
+    <div class="brand-group">
+      <a class="brand-parent" href="https://github.com/DotoriLab">DotoriLab</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <a class="brand-app" href="#top">
+        <img src="icon.png" width="22" height="22" alt="">
+        <span>KINEMA</span>
+      </a>
+      <span class="ver-pill" id="ver-badge">v1.2.0</span>
     </div>
-    <p class="small"><span id="ver">최신 버전</span>, 설치파일 하나, 약 150 MB. <a href="https://github.com/Dawnilove/Kinema/releases/latest">릴리스 노트</a></p>
+
+    <nav class="site-nav" aria-label="페이지 안 이동">
+      <a href="#workflow">워크플로우</a>
+      <a href="#atlas">화면 도감</a>
+      <a href="#features">핵심 사양</a>
+      <a href="#install">설치</a>
+      <a href="#help">문제 해결</a>
+      <a href="https://github.com/DotoriLab/Kinema">GitHub</a>
+    </nav>
+
+    <div class="bar-actions">
+      <button class="theme-btn" type="button" id="theme-toggle" aria-label="다크 모드로 전환">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span class="theme-label">다크</span>
+      </button>
+      <a class="btn btn-sm" href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">v1.2.0 받기</a>
+    </div>
   </div>
+</header>
 
-  <div class="bench" data-ui id="bench">
-    <div class="bench-top"><b>조립대: 걷기 과제</b><span>부품을 아래 바닥으로 끌어 붙이세요</span></div>
-    <div class="tray" role="group" aria-label="부품 카드">
-      <button class="part" type="button" data-part="body"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="16" fill="#FF5A1F"/></svg><span>몸체<small>상자 1.2 kg</small></span></button>
-      <button class="part" type="button" data-part="joint"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="#121417" stroke="#E8EAED" stroke-width="3"/></svg><span>관절 모듈<small>엉덩이 2축</small></span></button>
-      <button class="part" type="button" data-part="leg"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M7 2 4 28M15 2 18 28" stroke="#E8EAED" stroke-width="4" stroke-linecap="round"/></svg><span>다리 ×2<small>0.3 m</small></span></button>
-    </div>
-    <div class="field" id="field">
-      <svg viewBox="0 0 600 270" role="img" aria-labelledby="fieldTitle">
-        <title id="fieldTitle">걷기 과제 바닥. 출발선에서 목표 깃발까지 2.0 m</title>
-        <rect x="0" y="230" width="600" height="40" fill="#1D2128"/>
-        <rect x="508" y="120" width="4" height="110" fill="#A3ABB8"/>
-        <path d="M512 120h34l-10 12 10 12h-34z" fill="#FF5A1F"/>
-        <text x="500" y="256" fill="#A3ABB8" font-size="15" font-family="IBM Plex Mono,Consolas,monospace" text-anchor="middle">목표 2.0 m</text>
-        <text x="90" y="256" fill="#A3ABB8" font-size="15" font-family="IBM Plex Mono,Consolas,monospace" text-anchor="middle">출발</text>
-        <g id="ghost" fill="none" stroke="#3A404B" stroke-width="2" stroke-dasharray="6 5">
-          <rect x="50" y="128" width="80" height="38"/><circle cx="90" cy="172" r="8"/><path d="M90 180 80 230M90 180 100 230"/>
-        </g>
-        <g id="robot" transform="translate(90 0)">
-          <g id="r-legs" hidden>
-            <line id="legA" x1="0" y1="172" x2="-10" y2="230" stroke="#E8EAED" stroke-width="8" stroke-linecap="round"/>
-            <line id="legB" x1="0" y1="172" x2="10" y2="230" stroke="#C9CED6" stroke-width="8" stroke-linecap="round"/>
-          </g>
-          <rect id="r-body" x="-40" y="128" width="80" height="38" fill="#FF5A1F" hidden/>
-          <circle id="r-joint" cx="0" cy="172" r="9" fill="#121417" stroke="#E8EAED" stroke-width="4" hidden/>
-        </g>
-      </svg>
-    </div>
-    <p class="status" id="status" aria-live="polite">몸체부터 붙이세요. 카드를 끌거나 눌러도 돼요.</p>
-    <div class="controls">
-      <button class="btn" type="button" id="train" disabled>학습 시작</button>
-      <button class="btn ghost" type="button" id="reset">분해</button>
-      <span class="rate">성공률 <b id="rate">0%</b></span>
-    </div>
-    <ol class="log" id="log" aria-label="학습 기록"></ol>
-  </div>
-</div></header>
-
-<main>
-  <div class="wrap">
-    <section id="replay">
-      <div class="sec-head">
-        <h2>학습하는 동안, 지금 정책이 하는 일을 봐요</h2>
-        <p>숫자 곡선만 보며 기다리지 않아도 돼요. 학습이 돌아가는 동안 지금의 정책이 한 판 하는 모습이 3D로 계속 갱신돼요.</p>
-      </div>
-      <div class="shots">
-        <div class="modes" role="tablist" aria-label="화면 보기">
-          <button role="tab" aria-selected="false" data-i="0">시작<span>틀 카드로 바로 시작해요</span></button>
-          <button role="tab" aria-selected="false" data-i="1">조립<span>부품 카드로 붙이고 3D로 확인해요</span></button>
-          <button role="tab" aria-selected="false" data-i="2">과제<span>목표가 나올 범위를 상자로 정해요</span></button>
-          <button role="tab" aria-selected="true" data-i="3">학습<span>정책 재생과 성공률 곡선</span></button>
-          <button role="tab" aria-selected="false" data-i="4">실험 노트<span>두 실험을 겹쳐 비교해요</span></button>
+<main id="main">
+  <!-- 히어로: 에디토리얼 표지 + 실제 화면 4단계 워크플로우 도판 -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <span class="eyebrow">DOTORILAB · KINEMATICS LAB ATLAS · WINDOWS 64-BIT</span>
+          <h1>부품을 붙이고,<br>움직임을 가르치세요.</h1>
+          <p class="hero-lead">Kinema는 로봇을 조립하고 물리 시뮬레이션에서 강화학습으로 움직임을 가르치는 Windows용 샌드박스입니다. Python, 개발 도구, GPU 없이 설치 파일 하나로 실행합니다.</p>
         </div>
-        <div class="stage">
-          <img id="shot" src="images/train.png" width="1360" height="820" alt="Kinema 학습 화면: 지금 학습 중인 정책이 한 판 하는 3D 재생, 성공률 곡선, 지표 카드">
-          <p id="capt">학습 중인 정책이 지금 한 판 하는 모습을 3D로 봐요. 손이 지난 길과 잔상도 보여요.</p>
+
+        <div class="hero-panel">
+          <div class="hero-cta">
+            <a class="btn" href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">Windows 설치 파일 받기 (v1.2.0)</a>
+            <a class="btn btn-ghost" href="https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0">릴리스 노트</a>
+          </div>
+          <dl class="hero-metrics" aria-label="배포 요약 사양">
+            <div>
+              <dt>RELEASE</dt>
+              <dd id="ver-inline">v1.2.0</dd>
+            </div>
+            <div>
+              <dt>INSTALLER</dt>
+              <dd>160.2 MiB · EXE</dd>
+            </div>
+            <div>
+              <dt>RUNTIME</dt>
+              <dd>Python·GPU 불필요</dd>
+            </div>
+            <div>
+              <dt>LICENSE</dt>
+              <dd>개인·교육·연구 무료 (<a href="https://github.com/DotoriLab/Kinema/blob/main/LICENSE.txt">EULA</a>)</dd>
+            </div>
+          </dl>
         </div>
       </div>
-      <div class="replay">
-        <img src="images/assembly.png" width="1360" height="820" loading="lazy" alt="조립 화면: 왼쪽 부품 카드, 가운데 3D, 오른쪽 속성">
+
+      <!-- 실제 Kinema 4단계 워크플로우 인터랙티브 무대 -->
+      <div class="workflow-stage" id="workflow">
+        <div class="stage-tabs" role="tablist" aria-label="Kinema 작업대 4단계">
+          <button class="stage-tab" role="tab" type="button" id="wf-tab-0" aria-selected="true" aria-controls="wf-panel" tabindex="0" data-step="0">
+            <span class="tab-idx">01</span>
+            <span class="tab-text">
+              <strong>조립</strong>
+              <small>PBR 3D · 4항목 검사</small>
+            </span>
+          </button>
+          <button class="stage-tab" role="tab" type="button" id="wf-tab-1" aria-selected="false" aria-controls="wf-panel" tabindex="-1" data-step="1">
+            <span class="tab-idx">02</span>
+            <span class="tab-text">
+              <strong>물리 · 과제</strong>
+              <small>6종 과제 · 3D 목표 상자</small>
+            </span>
+          </button>
+          <button class="stage-tab" role="tab" type="button" id="wf-tab-2" aria-selected="false" aria-controls="wf-panel" tabindex="-1" data-step="2">
+            <span class="tab-idx">03</span>
+            <span class="tab-text">
+              <strong>강화학습</strong>
+              <small>실시간 3D 정책 재생</small>
+            </span>
+          </button>
+          <button class="stage-tab" role="tab" type="button" id="wf-tab-3" aria-selected="false" aria-controls="wf-panel" tabindex="-1" data-step="3">
+            <span class="tab-idx">04</span>
+            <span class="tab-text">
+              <strong>달성 · 기록</strong>
+              <small>성공률 비교 · 실험 노트</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="stage-plate" id="wf-panel" role="tabpanel" aria-labelledby="wf-tab-0">
+          <div class="plate-head">
+            <div class="plate-meta">
+              <span class="plate-code" id="wf-code">PLATE 01 / 04 · ASSEMBLY</span>
+              <span class="plate-sep" aria-hidden="true">/</span>
+              <span class="plate-title" id="wf-title">부품 트리, 3D 치수선, 자동 조립 검사</span>
+            </div>
+            <button class="zoom-btn" type="button" id="wf-zoom" aria-label="현재 화면 크게 보기">
+              <span>크게 보기</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="plate-viewport" type="button" id="wf-viewport" aria-label="스크린샷 원해상도로 확대 보기">
+            <img id="wf-img" src="images/assembly.png" width="1360" height="820" alt="Kinema 조립 화면: 부품 트리, PBR 3D 치수선, 자유도 3·질량 3.40 kg 표시, 4항목 조립 검사 결과">
+          </button>
+
+          <div class="plate-foot">
+            <p class="plate-caption" id="wf-caption">받침대, 링크, 회전·직선 관절, 바퀴, 다리, 그리퍼를 카드로 이어 붙입니다. PBR 3D 뷰에서 자유도와 질량, 치수를 바로 확인하고 4항목 조립 검사가 연결 오류를 학습 전에 걸러냅니다.</p>
+            <dl class="plate-specs" id="wf-specs">
+              <div>
+                <dt>MODEL TREE</dt>
+                <dd>4 부품 · 3 관절</dd>
+              </div>
+              <div>
+                <dt>KINEMATICS</dt>
+                <dd>자유도 3 · 질량 3.40 kg</dd>
+              </div>
+              <div>
+                <dt>IMPORT</dt>
+                <dd>URDF · MJCF 직접 불러오기</dd>
+              </div>
+              <div>
+                <dt>VALIDATION</dt>
+                <dd>루트·연결·역할·겹침 4항목 검사</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 화면 도감: 전체 6장 실제 스크린샷 + 라이트박스 확대 -->
+  <section class="sec" id="atlas">
+    <div class="wrap">
+      <div class="sec-rule">
+        <div class="sec-head">
+          <div>
+            <span class="sec-meta">01 · SCREEN ATLAS · 06 PLATES</span>
+            <h2>한 작업대의 여섯 화면을<br>그대로 확인하세요</h2>
+          </div>
+          <p class="sec-desc">v1.2.0부터 CAPEK의 이름이 Kinema로 바뀌고 화면 전체를 재정비했습니다. 시작 틀 선택부터 3D 조립, 과제 범위 지정, 실시간 정책 재생, 실험 노트 비교, 알고리즘 설정까지 도판을 눌러 원해상도로 볼 수 있습니다.</p>
+        </div>
+
+        <div class="atlas-grid">
+          <button class="atlas-card" type="button" data-atlas-index="0">
+            <span class="card-bar">
+              <span class="card-fig">FIG 01 · PROJECT</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/project.png" width="1360" height="820" loading="lazy" alt="Kinema 시작 화면: 고정 팔, 바퀴 로봇, 4족 보행, 빈 작업대 틀 카드와 최근 작업대, 이 PC 사양">
+            </span>
+            <span class="card-body">
+              <strong>시작 화면</strong>
+              <span>고정 팔 · 바퀴 로봇 · 4족 보행 틀 선택, 최근 작업대와 이 PC 사양 확인.</span>
+            </span>
+          </button>
+
+          <button class="atlas-card" type="button" data-atlas-index="1">
+            <span class="card-bar">
+              <span class="card-fig">FIG 02 · ASSEMBLY</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/assembly.png" width="1360" height="820" loading="lazy" alt="Kinema 조립 화면: 왼쪽 부품 트리와 조립 검사, 가운데 PBR 3D 치수선, 오른쪽 부품 속성">
+            </span>
+            <span class="card-body">
+              <strong>3D 조립과 검사</strong>
+              <span>부품 트리, PBR 3D 치수선, 자유도·질량 계측, 4항목 조립 사전 검사.</span>
+            </span>
+          </button>
+
+          <button class="atlas-card" type="button" data-atlas-index="2">
+            <span class="card-bar">
+              <span class="card-fig">FIG 03 · TASK &amp; SCENE</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/scene.png" width="1360" height="820" loading="lazy" alt="Kinema 과제 화면: 도달, 이동, 균형, 보행, 집어서 넣기, 배달 체인 선택과 3D 목표 배치 범위 상자">
+            </span>
+            <span class="card-body">
+              <strong>과제와 3D 목표 상자</strong>
+              <span>6종 과제 선택, 무작위 목표 배치 범위 상자와 성공 거리·유지 스텝 지정.</span>
+            </span>
+          </button>
+
+          <button class="atlas-card" type="button" data-atlas-index="3">
+            <span class="card-bar">
+              <span class="card-fig">FIG 04 · RL TRAIN</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/train.png" width="1360" height="820" loading="lazy" alt="Kinema 학습 화면: 3D 정책 재생, 손끝 궤적, 성공률·평균 보상·판 길이·속도 지표 카드와 학습 곡선">
+            </span>
+            <span class="card-body">
+              <strong>학습과 3D 정책 재생</strong>
+              <span>실시간 손끝 궤적, 자세 잔상, 성공률·보상·속도 계측과 학습 곡선 통합 표시.</span>
+            </span>
+          </button>
+
+          <button class="atlas-card" type="button" data-atlas-index="4">
+            <span class="card-bar">
+              <span class="card-fig">FIG 05 · EXPERIMENT NOTE</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/monitor.png" width="1360" height="820" loading="lazy" alt="Kinema 실험 노트 화면: 실험 목록, 평가 성공률 100%, 성공률 곡선, 자동 저장 메모, 바뀐 설정, AI 조언">
+            </span>
+            <span class="card-body">
+              <strong>실험 노트와 비교</strong>
+              <span>Ctrl+클릭으로 두 실험 겹쳐 비교, 자동 저장 메모, 이어 학습, 선택형 AI 조언.</span>
+            </span>
+          </button>
+
+          <button class="atlas-card" type="button" data-atlas-index="5">
+            <span class="card-bar">
+              <span class="card-fig">FIG 06 · TRAIN SETTINGS</span>
+              <span class="card-zoom" aria-hidden="true">확대 ↗</span>
+            </span>
+            <span class="card-frame">
+              <img src="images/settings.png" width="1360" height="820" loading="lazy" alt="Kinema 학습 설정 화면: SAC·PPO·TD3 알고리즘, 학습 스텝, 학습률 변화, 병렬 환경 수, 명령 방식과 제약 벌점">
+            </span>
+            <span class="card-body">
+              <strong>알고리즘과 제약 설정</strong>
+              <span>SAC·PPO·TD3, 학습률 일정·선형 감소, 병렬 환경 수, 토크·과속 벌점 제어.</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 핵심 사양 및 기존 방식 비교 -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec-rule">
+        <div class="sec-head">
+          <div>
+            <span class="sec-meta">02 · SPECIFICATION LEDGER</span>
+            <h2>v1.2.0 핵심 사양과<br>단일 작업대 구조</h2>
+          </div>
+          <p class="sec-desc">XML 수동 편집, 환경 스크립트 수정, TensorBoard 별도 실행, 로그 폴더 대조를 한 작업대 안에 묶었습니다. 외부 개발 환경이나 클라우드 없이 개인 PC에서 실행합니다.</p>
+        </div>
+
+        <dl class="spec-grid">
+          <div class="spec-cell">
+            <span class="spec-code">SPEC 01 · ASSEMBLY &amp; RENDER</span>
+            <dt>부품 조립 · URDF/MJCF · 4항목 검사</dt>
+            <dd>받침대, 링크, 회전·직선 관절, 바퀴, 다리, 그리퍼의 치수·질량·역할을 지정하고 기존 URDF·MJCF 모델도 불러옵니다. 단일 루트, 끊긴 부품, 작업 부위, 겹침을 학습 전에 검사하며, GPU가 없으면 PBR 3D에서 소프트웨어 렌더링으로 자동 전환합니다.</dd>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-code">SPEC 02 · TASKS &amp; QUAD_V2</span>
+            <dt>6종 과제 · 4족 보행 프리셋 <code>quad_v2</code></dt>
+            <dd>도달(팔 뻗기), 이동, 균형, 보행, 집어서 넣기, 배달 체인 중 하나를 고르고 3D 목표 배치 상자를 직접 지정합니다. v1.2.0에 뒷다리 무릎이 뒤로 꺾이는 <code>quad_v2</code> 프리셋이 추가됐습니다(균형 생존율 1.00, 보행 추종 오차 0.021~0.023 m/s).</dd>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-code">SPEC 03 · RL &amp; POLICY REPLAY</span>
+            <dt>SAC·PPO·TD3 · 3D 정책 재생</dt>
+            <dd>CPU 병렬 환경에서 학습하며 학습률을 고정하거나 선형으로 줄일 수 있습니다. 일시정지·재개와 끝난 모델에서 이어 학습을 지원합니다. 손끝 궤적과 자세 잔상 재생은 학습 결과에 영향을 주지 않으며, 느린 PC에서는 보기 스위치를 꺼 CPU를 집중합니다.</dd>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-code">SPEC 04 · DIAGNOSTICS &amp; AI ADVISOR</span>
+            <dt>제약 벌점 · 실험 비교 · 선택형 AI 조언</dt>
+            <dd>최대 토크, 관절 한계, 급격한 명령 변화, 과속 벌점과 자동 진단 규칙을 제공합니다. 실험 노트에서 원할 때만 Anthropic API 조언을 호출하며(분석가 2명 일치 제안만, 예상 비용 $0.15~최대 $0.52 사전 확인), API 키는 Windows 자격 증명 관리자에만 저장합니다.</dd>
+          </div>
+        </dl>
+
+        <div class="compare-block" id="compare">
+          <div class="compare-head">
+            <span class="sec-meta">WORKFLOW COMPARISON</span>
+            <span>기존 스크립트 방식과 Kinema 작업대 비교</span>
+          </div>
+          <table class="vs-table">
+            <thead>
+              <tr>
+                <th scope="col">작업 항목</th>
+                <th scope="col">기존 스크립트 방식</th>
+                <th scope="col">Kinema 작업대</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="작업 항목">로봇 모델 작성</td>
+                <td data-label="기존 스크립트 방식">URDF·XML 좌표를 수동으로 편집</td>
+                <td data-label="Kinema 작업대">부품 카드로 조립, PBR 3D 치수선과 4항목 검사로 즉시 확인</td>
+              </tr>
+              <tr>
+                <td data-label="작업 항목">과제와 목표 설정</td>
+                <td data-label="기존 스크립트 방식">보상 함수와 환경 코드를 직접 수정</td>
+                <td data-label="Kinema 작업대">6종 과제 선택, 3D 상자로 목표 배치 범위와 성공 유지 스텝 지정</td>
+              </tr>
+              <tr>
+                <td data-label="작업 항목">학습 실행과 관측</td>
+                <td data-label="기존 스크립트 방식">명령줄 실행 후 TensorBoard를 별도 구동</td>
+                <td data-label="Kinema 작업대">시작 버튼 하나, 진행 띠·곡선·실시간 3D 정책 재생 통합 표시</td>
+              </tr>
+              <tr>
+                <td data-label="작업 항목">정체 원인 파악</td>
+                <td data-label="기존 스크립트 방식">로그를 읽고 감으로 하이퍼파라미터 조정</td>
+                <td data-label="Kinema 작업대">자동 진단 알림, 제약 벌점, 규칙 기반 조정 및 선택형 AI 조언</td>
+              </tr>
+              <tr>
+                <td data-label="작업 항목">실험 기록 비교</td>
+                <td data-label="기존 스크립트 방식">실행 폴더와 설정 파일을 수동 대조</td>
+                <td data-label="Kinema 작업대">실험 노트에서 Ctrl+클릭으로 두 실험의 곡선과 바뀐 설정 대조</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 로컬 샌드박스 & 설치 (고대비 다크 랩 밴드) -->
+  <section class="install-band" id="install">
+    <div class="wrap">
+      <div class="install-head">
         <div>
-          <ul>
-            <li><b>손이 지난 길</b>주황 선과 앞으로 갈 길(점선)이 보여요.</li>
-            <li><b>지나온 자세 잔상</b>지난 판들을 겹쳐 볼 수 있어요.</li>
-            <li><b>판 결과</b>"성공, 54스텝" 같은 배지와 스냅샷 시점을 보여 줘요.</li>
-            <li><b>끄는 스위치</b>느린 PC에서는 "보기"를 끄면 계산이 멈춰요.</li>
+          <span class="sec-meta">03 · WINDOWS SANDBOX &amp; INSTALL · v1.2.0</span>
+          <h2>설치 파일 하나로 내 PC 안에서 실행합니다</h2>
+        </div>
+        <p class="install-lead">조립, 물리 시뮬레이션, 강화학습, 3D 재생은 모두 네트워크 없이 로컬 PC에서 동작합니다. 앱을 제거해도 학습 기록과 로봇 설정은 그대로 남습니다.</p>
+      </div>
+
+      <div class="install-grid">
+        <div class="install-col">
+          <h3 class="sub-label">시스템 사양 · 무결성</h3>
+          <table class="req-table">
+            <tbody>
+              <tr>
+                <th scope="row">운영체제</th>
+                <td>Windows 10 또는 11, 64비트</td>
+              </tr>
+              <tr>
+                <th scope="row">권장 사양</th>
+                <td>메모리 8 GB 이상, 디스크 여유 약 1 GB</td>
+              </tr>
+              <tr>
+                <th scope="row">필수 도구</th>
+                <td>없음 (Python, 개발 도구, GPU 모두 불필요)</td>
+              </tr>
+              <tr>
+                <th scope="row">설치 파일</th>
+                <td><code>Kinema-Setup.exe</code> (약 160.2 MiB)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="sha-box">
+            <div class="sha-head">
+              <span>v1.2.0 SHA-256 CHECKSUM</span>
+              <button class="sha-copy" type="button" id="copy-sha">복사</button>
+            </div>
+            <code class="sha-value" id="sha-val">bc4dc5c05ee52e3697b5803bb2f04ca0adfa4de070c7a2d1bb68ac46fc829ec0</code>
+          </div>
+
+          <ul class="local-paths" id="security" aria-label="로컬 데이터 저장 경로">
+            <li>
+              <code>문서\Kinema\runs</code>
+              <span>학습 기록, 지표 곡선, 학습된 정책 모델 저장</span>
+            </li>
+            <li>
+              <code>문서\Kinema\my_configs</code>
+              <span>조립 화면에서 저장한 로봇 설정(YAML) 보관</span>
+            </li>
+            <li>
+              <code>문서\Kinema\logs</code>
+              <span>실행 기록과 <code>gui.log</code> 보관 · <code>KINEMA_DATA_DIR</code> 및 기존 <code>문서\CAPEK</code> 호환</span>
+            </li>
           </ul>
-          <p class="note">학습 결과에는 영향이 없어요. 같은 설정과 시드로 학습하면 재생을 켜도 꺼도 똑같은 결과가 나오는 것을 확인했어요.</p>
+        </div>
+
+        <div class="install-col">
+          <h3 class="sub-label">설치와 첫 실험 3단계</h3>
+          <ol class="install-steps">
+            <li>
+              <div>
+                <b>공식 설치 파일 내려받기</b>
+                <p>GitHub Releases에서 <a href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">Kinema-Setup.exe (v1.2.0)</a>를 내려받습니다.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>관리자 권한 없이 설치</b>
+                <p>파일을 실행해 설치합니다. v1.1.0(CAPEK)이 설치돼 있으면 그대로 덮어쓸 수 있습니다. Windows에서 "알 수 없는 게시자" 경고가 뜨면 <strong>추가 정보 → 실행</strong>을 누르세요.</p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>고정 팔 틀로 첫 정책 재생 확인</b>
+                <p>시작 메뉴에서 <strong>Kinema</strong>를 열고 <strong>고정 팔</strong> 틀을 선택합니다. <strong>조립 → 과제(팔 뻗기) → 학습</strong> 순서로 첫 손끝 궤적 재생을 확인하세요.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="install-note">
+            <strong>Windows 샌드박스 · 보안 안내</strong>
+            <p>설치 파일에 코드 서명이 아직 없어 첫 실행에 SmartScreen 경고가 뜨거나 일부 백신이 새 실행 파일을 점검할 수 있습니다. 공식 <a href="https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0">GitHub Releases 페이지</a>에서 출처와 위 SHA-256 값을 대조하세요. 제거는 <strong>설정 → 앱</strong>에서 진행하며 <code>문서\Kinema</code> 기록은 유지됩니다.</p>
+          </div>
+
+          <div class="install-cta">
+            <a class="btn" href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">Kinema-Setup.exe 내려받기 (v1.2.0)</a>
+            <a class="btn btn-dark-ghost" href="https://github.com/DotoriLab/Kinema/blob/main/SECURITY.md">보안 안내 보기</a>
+          </div>
         </div>
       </div>
-    </section>
-
-    <section id="flow">
-      <div class="sec-head"><h2>네 단계로 이어져요</h2></div>
-      <ol class="board">
-        <li><b>조립</b><span>링크, 관절, 바퀴, 다리, 그리퍼를 카드로 이어 붙이고 3D에서 바로 확인해요. 잘못 붙이면 이유를 알려 줘요. 코드는 필요 없어요.</span></li>
-        <li><b>과제</b><span>뻗기, 이동, 균형, 걷기, 집기 중에서 무엇을 달성할지 고르고, 목표가 나올 범위를 상자로 정해요.</span></li>
-        <li><b>학습</b><span>버튼 하나로 시작해요. 진행 띠와 곡선, 정책 재생이 실시간으로 움직여요. 일시정지도 되고, 창을 닫아도 학습은 계속돼요.</span></li>
-        <li><b>실험 노트</b><span>실험을 시간순으로 보고, 두 개를 골라 곡선과 바뀐 설정을 비교해요. 메모와 AI 조언도 한 장에 있어요.</span></li>
-      </ol>
-    </section>
-
-    <section id="compare">
-      <div class="sec-head"><h2>직접 짜고 뒤지던 일을 버튼으로</h2></div>
-      <table class="vs">
-        <thead><tr><th scope="col">하고 싶은 일</th><th scope="col">보통은</th><th scope="col">Kinema이면</th></tr></thead>
-        <tbody>
-          <tr><td>로봇 만들기</td><td>URDF, XML을 직접 작성</td><td>부품 카드로 조립, 3D로 바로 확인</td></tr>
-          <tr><td>과제 정하기</td><td>환경 코드를 직접 수정</td><td>과제를 고르고 목표 범위를 상자로 지정</td></tr>
-          <tr><td>학습 시작</td><td>스크립트 작성, 명령 실행</td><td>시작 버튼 하나</td></tr>
-          <tr><td>진행 확인</td><td>TensorBoard를 따로 띄우기</td><td>진행 띠, 곡선, 정책 재생(3D)</td></tr>
-          <tr><td>학습이 막혔을 때</td><td>로그를 읽고 감으로 조정</td><td>원인 후보 알림과 안전한 자동 조정</td></tr>
-          <tr><td>학습 비교</td><td>로그 폴더를 직접 뒤지기</td><td>실험 노트에서 겹쳐 보고 설정 차이 확인</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="features">
-      <div class="sec-head"><h2>필요한 건 다 들어 있어요</h2></div>
-      <dl class="feats">
-        <div><dt>부품 5종 이상</dt><dd>링크, 관절 모듈, 바퀴, 다리, 그리퍼, 몸체. 부품마다 크기, 질량, 역할을 정해요. URDF, MJCF 파일도 불러와요.</dd></div>
-        <div><dt>조립 검사</dt><dd>끊긴 부품, 빠진 역할 같은 문제를 학습 전에 알려 줘요.</dd></div>
-        <div><dt>알고리즘 3종</dt><dd>SAC, PPO, TD3. 병렬 환경으로 CPU에서 돌려요. 학습률을 일정하게 둘지 줄여 갈지 골라요.</dd></div>
-        <div><dt>이어서 학습</dt><dd>끝난 학습의 두뇌에서 이어 학습해요. 구조가 다르면 이유를 알려 줘요.</dd></div>
-        <div><dt>자동 진단</dt><dd>학습이 막히면 원인 후보를 알려 주고, 안전한 것은 스스로 고쳐요.</dd></div>
-        <div><dt>내 PC에 저장</dt><dd>모든 기록은 <code>문서\Kinema</code>에 저장돼요. 제거해도 남아요.</dd></div>
-      </dl>
-    </section>
-
-    <section id="ai">
-      <div class="sec-head">
-        <h2>"왜 학습이 안 되죠?"를 AI에게 물어보세요</h2>
-        <p>이 기능은 선택이에요. 실험 노트에서 실험을 고르고 <b>AI 조언 받기</b>를 누르면, 분석가 2명이 따로 기록을 보고 <b>의견이 같은 것만</b> 설정 제안으로 보여 줘요.</p>
-      </div>
-      <div class="ai">
-        <div class="chat" data-ui>
-          <p>성공률이 40000스텝까지 0%예요. 뭘 바꾸면 돼요?</p>
-          <p class="reply">두 분석이 같은 원인을 짚었어요. 제안 1건. 새 설정 파일로만 적용되고, 학습은 자동으로 시작하지 않아요.</p>
-        </div>
-        <div class="side">
-          <p>본인의 Anthropic API 키가 필요해요. 호출 전에 예상 비용(한 번에 약 $0.1~0.3)을 보여 준 뒤 확인을 받아요.</p>
-          <p>키는 Windows 자격 증명 관리자에 저장하고 파일에는 쓰지 않아요.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="security">
-      <div class="sec-head"><h2>내 PC 안에서 돌아요</h2></div>
-      <ul class="local">
-        <li>조립, 학습, 재생은 모두 이 PC에서 돌아요. 인터넷은 AI 조언을 쓸 때만 써요.</li>
-        <li><b>보내는 것은 요약만</b>AI 조언을 쓸 때 학습 설정과 지표 요약만 Anthropic으로 가요. 파일 경로와 API 키는 보내지 않아요.</li>
-        <li><b>자동으로 하지 않아요</b>조언은 참고용이에요. 적용도, 학습 시작도 내가 눌러야만 돼요.</li>
-        <li><b>제거해도 기록은 남아요</b>학습 기록은 <code>문서\Kinema</code>에 그대로 있어요.</li>
-      </ul>
-    </section>
-  </div>
-
-  <div class="install"><div class="wrap">
-    <section id="install">
-      <div>
-        <h2>설치파일 하나로 끝나요</h2>
-        <table>
-          <tr><th scope="row">필요한 것</th><td>Windows 10 또는 11, 64비트</td></tr>
-          <tr><th scope="row">권장</th><td>메모리 8 GB 이상, 디스크 약 1 GB</td></tr>
-          <tr><th scope="row">GPU</th><td>필요 없어요. 3D가 안 되는 PC는 소프트웨어 방식으로 자동 전환해요.</td></tr>
-        </table>
-      </div>
-      <div>
-        <ol>
-          <li><b>내려받기</b><a href="https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe">다운로드</a>를 눌러 <code>Kinema-Setup.exe</code>를 받아요.</li>
-          <li><b>설치</b>더블클릭해서 설치해요. 관리자 권한은 필요 없어요. "알 수 없는 게시자" 경고가 뜨면 <b>추가 정보</b>를 누르고 <b>실행</b>을 눌러요.</li>
-          <li><b>열기</b>시작 메뉴에서 Kinema를 열어요. 시작 화면의 틀 카드(고정 팔, 바퀴 로봇, 4족 보행)로 바로 시작해요.</li>
-        </ol>
-        <p class="note">제거하려면 설정 &gt; 앱에서 Kinema를 지워요. 학습 기록(<code>문서\Kinema</code>)은 남아요. 예전 버전(CAPEK)이 만든 <code>문서\CAPEK</code> 폴더가 있으면 Kinema가 그대로 이어서 써요. 코드 서명이 아직 없어 첫 실행에 경고가 뜰 수 있고, 일부 백신이 새 프로그램을 의심할 수 있어요.</p>
-      </div>
-    </section>
-  </div></div>
-
-  <div class="wrap">
-    <section id="help" class="help">
-      <div class="sec-head"><h2>잘 안 될 때</h2></div>
-      <div>
-        <details><summary>설치할 때 "알 수 없는 게시자" 경고가 떠요</summary><p>코드 서명이 아직 없어서 나오는 정상 경고예요. <b>추가 정보</b>를 누르고 <b>실행</b>을 누르면 설치돼요. "앱 제어 정책이 차단했다"는 창이 뜨면 <a href="https://github.com/Dawnilove/Kinema/issues">이슈</a>에 화면 문구를 남겨 주세요.</p></details>
-        <details><summary>3D 화면이 안 나와요</summary><p>GPU가 없거나 드라이버 문제일 때 소프트웨어 방식으로 자동 전환해요. 그래도 안 나오면 <code>문서\Kinema\logs\gui.log</code>를 이슈에 붙여 주세요. 학습은 3D 없이도 돌아요.</p></details>
-        <details><summary>학습이 너무 느려요</summary><p>학습은 CPU로 해요. 다른 프로그램이 CPU를 많이 쓰면 몇 배 느려질 수 있어요. 학습 설정에서 병렬 환경 수를 줄이거나 학습 스텝을 줄이고, 정책 재생의 "보기"를 꺼 보세요.</p></details>
-        <details><summary>기록은 어디에 저장되나요</summary><p><code>문서\Kinema</code> 폴더예요. <code>runs\</code>(학습 기록과 두뇌), <code>my_configs\</code>(내가 저장한 설정), <code>logs\</code>(로그). 폴더를 바꾸려면 환경변수 <code>KINEMA_DATA_DIR</code>을 설정해요.</p></details>
-        <details><summary>AI 조언 키는 어떻게 넣나요</summary><p>실험 노트에서 <b>AI 조언 받기</b>를 눌러 안내를 읽고 동의한 뒤 키를 입력해요. 키는 Windows 자격 증명 관리자에 저장되고 파일에는 남지 않아요.</p></details>
-      </div>
-    </section>
-
-    <section id="versions">
-      <div class="sec-head"><h2>예전 버전 받기</h2></div>
-      <ul id="vlist"><li>목록을 불러오는 중이에요.</li></ul>
-    </section>
-  </div>
-
-  <div class="final"><div class="wrap">
-    <div>
-      <h2>로봇 학습,<br>오늘부터 한 앱에서</h2>
-      <p>개인, 교육, 연구 목적이라면 무료예요.</p>
     </div>
-    <div class="cta"><a class="btn" href="https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe">Windows용 무료 다운로드</a><a class="btn ghost" href="#top">위로</a></div>
-  </div></div>
+  </section>
+
+  <!-- 04 문제 해결 & 릴리스 아카이브 -->
+  <section class="sec" id="help">
+    <div class="wrap">
+      <div class="sec-rule">
+        <div class="help-grid">
+          <div>
+            <span class="sec-meta">04 · TROUBLESHOOTING</span>
+            <h2>문제가 생겼을 때</h2>
+            <p class="sec-desc help-desc">해결되지 않는 오류는 <code>문서\Kinema\logs\gui.log</code>에서 민감한 정보를 지운 뒤 재현 순서와 함께 <a href="https://github.com/DotoriLab/Kinema/issues">GitHub 이슈</a>로 남겨 주세요.</p>
+          </div>
+
+          <div class="faq-list">
+            <details>
+              <summary>설치할 때 "알 수 없는 게시자" 경고가 뜹니다</summary>
+              <p>코드 서명이 아직 없어 Windows SmartScreen이 표시하는 안내입니다. 공식 배포 페이지에서 SHA-256을 확인한 뒤 <strong>추가 정보 → 실행</strong>을 눌러 설치하세요. "앱 제어 정책이 차단했다"는 창이 뜨면 화면 문구를 <a href="https://github.com/DotoriLab/Kinema/issues">이슈</a>에 남겨 주세요.</p>
+            </details>
+            <details>
+              <summary>3D 화면이 보이지 않습니다</summary>
+              <p>GPU가 없거나 그래픽 드라이버에 문제가 있으면 소프트웨어 렌더링으로 자동 전환합니다. 그래도 화면이 비어 있으면 <code>문서\Kinema\logs\gui.log</code>를 이슈에 첨부해 주세요. 학습 자체는 3D 표시 없이도 진행됩니다.</p>
+            </details>
+            <details>
+              <summary>학습 속도가 느립니다</summary>
+              <p>학습은 CPU에서 실행합니다. 다른 프로그램이 CPU를 많이 점유하면 속도가 떨어집니다. 학습 설정에서 병렬 환경 수나 학습 스텝을 줄이고, 정책 재생의 <strong>보기</strong> 스위치를 꺼 보세요.</p>
+            </details>
+            <details>
+              <summary>기록 저장 위치와 CAPEK 데이터 승계</summary>
+              <p>기본 위치는 <code>문서\Kinema</code>(<code>runs\</code>, <code>my_configs\</code>, <code>logs\</code>)입니다. 기존 <code>문서\CAPEK</code> 폴더가 있으면 그대로 이어 씁니다. 위치를 바꾸려면 환경 변수 <code>KINEMA_DATA_DIR</code>(기존 <code>CAPEK_DATA_DIR</code> 호환)을 지정하세요.</p>
+            </details>
+            <details>
+              <summary>AI 조언 API 키는 어떻게 입력하고 보관하나요</summary>
+              <p>실험 노트에서 <strong>AI 조언 받기</strong>를 눌러 비용과 전송 범위를 확인하고 동의한 뒤 키를 입력합니다. 키는 Windows 자격 증명 관리자에만 보관하며 설정·기록·로그 파일에는 쓰지 않습니다. 이전 CAPEK 이름에 저장된 키도 자동으로 찾아 옮깁니다.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-compact" id="versions">
+    <div class="wrap">
+      <div class="sec-rule">
+        <div class="sec-head">
+          <div>
+            <span class="sec-meta">05 · RELEASE ARCHIVE</span>
+            <h2>릴리스 목록</h2>
+          </div>
+          <p class="sec-desc">최신 버전과 이전 버전을 공식 GitHub Releases에서 내려받을 수 있습니다.</p>
+        </div>
+
+        <ul class="version-list" id="vlist">
+          <li>
+            <b>v1.2.0</b>
+            <span class="when">2026-11-03</span>
+            <span class="ver-note">Kinema 이름·로고 변경, 작업대 통합, 3D 정책 재생, 실험 노트, quad_v2</span>
+            <a href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">Kinema-Setup.exe</a>
+            <a href="https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0">릴리스 노트</a>
+          </li>
+          <li>
+            <b>v1.1.0</b>
+            <span class="when">2026-10-27</span>
+            <span class="ver-note">CAPEK 1.1.0 — 프로젝트 화면, 3열 조립, 환경 미리보기</span>
+            <a href="https://github.com/DotoriLab/Kinema/releases/download/v1.1.0/CAPEK-Setup.exe">CAPEK-Setup.exe</a>
+            <a href="https://github.com/DotoriLab/Kinema/releases/tag/v1.1.0">릴리스 노트</a>
+          </li>
+          <li>
+            <b>v1.0.0</b>
+            <span class="when">2026-10-26</span>
+            <span class="ver-note">CAPEK 1.0.0 — 첫 공개 버전</span>
+            <a href="https://github.com/DotoriLab/Kinema/releases/download/v1.0.0/CAPEK-Setup.exe">CAPEK-Setup.exe</a>
+            <a href="https://github.com/DotoriLab/Kinema/releases/tag/v1.0.0">릴리스 노트</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 배너 플레이트 (kinema-banner.svg 원본 비율 유지) -->
+  <section class="closing-band">
+    <div class="wrap">
+      <figure class="banner-plate">
+        <img src="kinema-banner.svg" width="1200" height="320" loading="lazy" alt="Kinema — 로봇을 조립하고, 학습시키고, 달성시키는 샌드박스 공식 배너">
+      </figure>
+
+      <div class="closing-bar">
+        <div>
+          <h2>로봇 조립과 강화학습, 한 작업대에서 시작하세요.</h2>
+          <p>Windows 10/11 64비트 · 설치 파일 하나 · 개인·교육·연구 목적 무료.</p>
+        </div>
+        <div class="closing-cta">
+          <a class="btn" href="https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe">Kinema v1.2.0 받기</a>
+          <a class="btn btn-dark-ghost" href="#top">맨 위로</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer><div class="wrap">
-  <a href="https://github.com/Dawnilove/Kinema">GitHub</a>
-  <a href="https://github.com/Dawnilove/Kinema/releases">릴리스 노트</a>
-  <a href="https://github.com/Dawnilove/Kinema/issues">버그 신고</a>
-  <a href="https://github.com/Dawnilove/Kinema/blob/main/SECURITY.md">보안</a>
-  <a href="https://github.com/Dawnilove/Kinema/blob/main/LICENSE.txt">사용 허가서</a>
-  <span class="copy">Copyright © 2026 Dawnilove. 소스 코드는 공개하지 않아요.</span>
-</div></footer>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">DotoriLab</div>
+        <p>작고 단단한 데스크톱 도구와 엔지니어링 샌드박스를 만듭니다.</p>
+      </div>
 
-<script>
-// 화면 둘러보기: 탭을 누르면 사진과 설명을 바꾼다
-var SHOTS = [
-  ["images/project.png", "시작 화면: 틀 카드(고정 팔, 바퀴 로봇, 4족 보행), 최근 작업대, 이 PC", "앱을 열면 가장 먼저 보이는 화면. 틀 카드로 바로 시작해요."],
-  ["images/assembly.png", "조립 화면: 왼쪽 부품 카드, 가운데 3D, 오른쪽 속성", "붙일 수 있는 부품이 카드로 보이고, 누르면 바로 붙어요. 조립 검사가 학습 가능 여부를 알려 줘요."],
-  ["images/scene.png", "과제 화면: 과제 선택과 목표 배치 범위", "과제를 고르고, 목표가 나올 범위를 3D 상자로 정해요."],
-  ["images/train.png", "학습 화면: 지금 학습 중인 정책이 한 판 하는 3D 재생, 성공률 곡선, 지표 카드", "학습 중인 정책이 지금 한 판 하는 모습을 3D로 봐요. 손이 지난 길과 잔상도 보여요."],
-  ["images/monitor.png", "실험 노트: 실험 목록, 성공률 곡선, 바뀐 설정, AI 조언", "실험을 시간순으로 보고, 두 개를 골라 비교해요. 메모와 AI 조언도 한 장에."]
-];
-document.querySelectorAll(".modes button").forEach(function (b) {
-  b.addEventListener("click", function () {
-    var s = SHOTS[+b.dataset.i];
-    document.querySelectorAll(".modes button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-    var img = document.getElementById("shot");
-    img.src = s[0]; img.alt = s[1];
-    document.getElementById("capt").textContent = s[2];
-  });
-});
+      <div class="footer-col">
+        <h3>DotoriLab 공개 제품군</h3>
+        <ul class="footer-links">
+          <li><a href="https://dotorilab.github.io/Beot/">Beot</a></li>
+          <li><a href="https://dotorilab.github.io/clew/">clew</a></li>
+          <li><a href="https://dotorilab.github.io/Sky_Farm/">Sky_Farm</a></li>
+          <li><a href="https://dotorilab.github.io/JetDeck/">JetDeck</a></li>
+          <li><a href="https://dotorilab.github.io/Kinema/" aria-current="page">Kinema</a></li>
+        </ul>
+      </div>
 
-// 조립대: 몸체, 관절, 다리 순서로 붙이면 학습 시작이 켜진다. 학습은 미리 정한 5판을 보여 준다 (실제 학습 아님)
-(function () {
-  var ORDER = ["body", "joint", "leg"];
-  var NAMES = { body: "몸체", joint: "관절 모듈", leg: "다리" };
-  var NEXT = { body: "이제 관절 모듈을 붙이세요.", joint: "이제 다리를 붙이세요.", leg: "조립 검사 통과. 학습 시작을 누르세요." };
-  var WHY = { joint: "관절 모듈은 몸체에 붙어요. 몸체를 먼저 붙이세요.", leg: "다리는 관절 모듈에 붙어요. 관절 모듈을 먼저 붙이세요." };
-  // 판마다 넘어지는 거리(m). null은 목표 도달. 흔들림은 판이 지날수록 줄어든다
-  var EPISODES = [{ fall: 0.3, wobble: 14 }, { fall: 0.7, wobble: 10 }, { fall: 1.3, wobble: 7 }, { fall: null, wobble: 4 }, { fall: null, wobble: 1.5 }];
-  var START_X = 90, PX_PER_M = 210, FOOT_Y = 230;
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var $ = function (id) { return document.getElementById(id); };
-  var field = $("field"), status = $("status"), train = $("train"), log = $("log"), rate = $("rate"), robot = $("robot");
-  var attached = [], running = false, raf = 0, gen = 0;
+      <div class="footer-col">
+        <h3>Kinema 저장소</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/DotoriLab/Kinema">GitHub</a></li>
+          <li><a href="https://github.com/DotoriLab/Kinema/releases">릴리스</a></li>
+          <li><a href="https://github.com/DotoriLab/Kinema/issues">이슈</a></li>
+          <li><a href="https://github.com/DotoriLab/Kinema/blob/main/SECURITY.md">보안 안내</a></li>
+          <li><a href="https://github.com/DotoriLab/Kinema/blob/main/LICENSE.txt">사용 허가서</a></li>
+        </ul>
+      </div>
+    </div>
 
-  function say(text, warn) { status.textContent = text; status.classList.toggle("warn", !!warn); }
+    <div class="footer-bottom">
+      <span>DotoriLab · Kinema v1.2.0</span>
+      <span>소스 코드는 공개하지 않습니다. 개인 학습·교육·연구 목적 무료 (EULA).</span>
+    </div>
+  </div>
+</footer>
 
-  function attach(part) {
-    if (running || attached.indexOf(part) >= 0) return;
-    if (ORDER[attached.length] !== part) { say(WHY[part] || "순서가 맞지 않아요.", true); return; }
-    attached.push(part);
-    $({ body: "r-body", joint: "r-joint", leg: "r-legs" }[part]).removeAttribute("hidden");
-    document.querySelector('.part[data-part="' + part + '"]').classList.add("used");
-    if (attached.length === 3) { $("ghost").setAttribute("hidden", ""); train.disabled = false; }
-    say(NAMES[part] + " 붙임. " + NEXT[part]);
-  }
+<!-- 라이트박스 확대 보기 모달 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lb-backdrop" data-lb-close></div>
+  <div class="lb-dialog" role="document">
+    <div class="lb-head">
+      <div class="lb-meta">
+        <span class="lb-code" id="lb-code">FIG 01 / 06 · PROJECT</span>
+        <strong id="lb-title">시작 화면</strong>
+      </div>
+      <div class="lb-controls">
+        <button class="lb-btn" type="button" id="lb-prev" aria-label="이전 화면">← 이전</button>
+        <button class="lb-btn" type="button" id="lb-next" aria-label="다음 화면">다음 →</button>
+        <button class="lb-btn lb-close" type="button" id="lb-close" aria-label="닫기" data-lb-close>닫기 ×</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <img id="lb-img" src="images/project.png" alt="">
+    </div>
+    <p class="lb-caption" id="lb-caption"></p>
+  </div>
+</div>
 
-  function pose(x, angle, swing, tilt) {
-    robot.setAttribute("transform", "translate(" + x + " 0) rotate(" + angle + " 20 " + FOOT_Y + ")");
-    $("r-body").setAttribute("transform", "rotate(" + tilt + " 0 172)");
-    $("legA").setAttribute("x2", -10 + swing); $("legB").setAttribute("x2", 10 - swing);
-  }
-
-  function addLog(i, ep, dist) {
-    var li = document.createElement("li");
-    var ok = ep.fall === null;
-    li.className = ok ? "win" : "fall";
-    li.textContent = "판 " + (i + 1) + " " + (ok ? "성공" : "넘어짐") + " " + dist.toFixed(1) + " m";
-    log.append(li);
-    var wins = log.querySelectorAll(".win").length;
-    rate.textContent = Math.round(wins / (i + 1) * 100) + "%";
-  }
-
-  function finish() {
-    running = false; train.disabled = false; train.textContent = "다시 학습";
-    say("5판 학습 끝. 넘어지던 로봇이 4판째부터 목표에 닿았어요. 앱에서는 이 과정을 수천 판 돌려요.");
-  }
-
-  function run() {
-    if (attached.length < 3 || running) return;
-    running = true; train.disabled = true; log.textContent = ""; rate.textContent = "0%";
-    if (reduce) { // 움직임을 줄인 설정: 결과만 바로 보여 준다
-      EPISODES.forEach(function (ep, i) { addLog(i, ep, ep.fall === null ? 2 : ep.fall); });
-      pose(START_X + 2 * PX_PER_M, 0, 0, 0); finish(); return;
-    }
-    var i = 0, my = ++gen; // 분해하면 gen이 바뀌어 기다리던 다음 판이 멈춘다
-    (function episode() {
-      if (my !== gen) return;
-      if (i >= EPISODES.length) { finish(); return; }
-      var ep = EPISODES[i], goal = ep.fall === null ? 2 : ep.fall, t0 = 0, fallT0 = 0;
-      var speed = 0.9 + i * 0.15; // m/s
-      say("판 " + (i + 1) + " 걷는 중이에요.");
-      function frame(now) {
-        if (!t0) t0 = now;
-        var t = (now - t0) / 1000, d = Math.min(goal, t * speed);
-        var x = START_X + d * PX_PER_M, swing = Math.sin(t * 12) * 12;
-        var tilt = Math.sin(t * 7) * ep.wobble * 0.5;
-        if (d < goal) { pose(x, 0, swing, tilt); raf = requestAnimationFrame(frame); return; }
-        if (ep.fall === null) { pose(x, 0, 0, 0); addLog(i, ep, d); i++; setTimeout(function () { pose(START_X, 0, 0, 0); episode(); }, 500); return; }
-        if (!fallT0) fallT0 = now;
-        var k = Math.min(1, (now - fallT0) / 450);
-        pose(x, k * k * 80, swing * (1 - k), tilt);
-        if (k < 1) { raf = requestAnimationFrame(frame); return; }
-        addLog(i, ep, d); i++;
-        setTimeout(function () { pose(START_X, 0, 0, 0); episode(); }, 450);
-      }
-      raf = requestAnimationFrame(frame);
-    })();
-  }
-
-  function reset() {
-    cancelAnimationFrame(raf); gen++; running = false; attached = [];
-    ["r-body", "r-joint", "r-legs"].forEach(function (id) { $(id).setAttribute("hidden", ""); });
-    $("ghost").removeAttribute("hidden");
-    document.querySelectorAll(".part").forEach(function (p) { p.classList.remove("used"); });
-    pose(START_X, 0, 0, 0); log.textContent = ""; rate.textContent = "0%";
-    train.disabled = true; train.textContent = "학습 시작";
-    say("몸체부터 붙이세요. 카드를 끌거나 눌러도 돼요.");
-  }
-
-  // 끌기: 5px 넘게 움직이면 끌기, 아니면 누르기(키보드 Enter·Space도 click으로 온다)
-  document.querySelectorAll(".part").forEach(function (el) {
-    var sx = 0, sy = 0, dragging = false, moved = false;
-    function overField(e) { var r = field.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
-    el.addEventListener("pointerdown", function (e) {
-      if (running) return;
-      sx = e.clientX; sy = e.clientY; dragging = true; moved = false;
-      try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    el.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-      moved = true; el.classList.add("dragging");
-      el.style.transform = "translate(" + dx + "px," + dy + "px)";
-      field.classList.toggle("over", overField(e));
-    });
-    function end(e, drop) {
-      if (!dragging) return;
-      dragging = false; el.classList.remove("dragging"); el.style.transform = ""; field.classList.remove("over");
-      if (moved && drop && overField(e)) attach(el.dataset.part);
-      else if (moved && drop) say("바닥 위에 놓아야 붙어요.", true);
-    }
-    el.addEventListener("pointerup", function (e) { end(e, true); });
-    el.addEventListener("pointercancel", function (e) { end(e, false); });
-    el.addEventListener("click", function () { if (!moved) attach(el.dataset.part); moved = false; });
-  });
-  train.addEventListener("click", run);
-  $("reset").addEventListener("click", reset);
-})();
-
-// 최신 버전 표시와 예전 버전 목록: 릴리스 목록을 읽어 만든다. 실패하면 Releases 링크를 보여 준다
-function link(text, href) { var a = document.createElement("a"); a.textContent = text; a.href = href; return a; }
-fetch("https://api.github.com/repos/Dawnilove/Kinema/releases?per_page=100")
-  .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-  .then(function (rels) {
-    rels = rels.filter(function (r) { return !r.draft && !r.prerelease; });
-    if (!rels.length) return Promise.reject();
-    document.getElementById("ver").textContent = "최신 버전 " + rels[0].tag_name;
-    var ul = document.getElementById("vlist");
-    ul.textContent = "";
-    rels.forEach(function (rel) {
-      var li = document.createElement("li");
-      var b = document.createElement("b");
-      b.textContent = rel.tag_name;
-      var d = document.createElement("span");
-      d.className = "when";
-      d.textContent = rel.published_at.slice(0, 10);
-      li.append(b, d);
-      var a = rel.assets.find(function (x) { return /Setup.*\.exe$/.test(x.name); });
-      if (a) li.append(link("설치파일", a.browser_download_url));
-      li.append(link("릴리스 노트", rel.html_url));
-      ul.append(li);
-    });
-  })
-  .catch(function () {
-    var ul = document.getElementById("vlist");
-    ul.textContent = "";
-    var li = document.createElement("li");
-    li.append("목록을 불러오지 못했어요. ", link("GitHub Releases에서 보기", "https://github.com/Dawnilove/Kinema/releases"));
-    ul.append(li);
-  });
-</script>
+<script src="app.js" defer></script>
 </body>
 </html>
