@@ -1,109 +1,75 @@
-<a href="https://dawnilove.github.io/Kinema/"><img src="docs/kinema-walk.svg" alt="Kinema: 부품을 붙이고, 걷게 가르치세요. 넘어지던 로봇이 판을 거듭해 목표 깃발에 닿는 그림"></a>
+[![Kinema 로봇 샌드박스](docs/kinema-banner.svg)](https://dotorilab.github.io/Kinema/)
 
-**Kinema는 부품을 이어 붙여 로봇을 만들고, 강화학습으로 과제를 달성시키는 Windows 앱이에요.**
+# Kinema
 
-[**Kinema-Setup.exe 내려받기**](https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe) | [소개 사이트에서 직접 조립해 보기](https://dawnilove.github.io/Kinema/)
+로봇을 조립하고 물리 시뮬레이션에서 강화학습으로 움직임을 가르치는 Windows용 샌드박스입니다.
 
-1. **조립**: 몸체, 관절, 다리 같은 부품 카드를 이어 붙여요.
-2. **과제와 학습**: 걷기 같은 과제를 고르고 학습 시작을 눌러요.
-3. **실험 노트**: 넘어지던 로봇이 나아지는 과정을 곡선과 재생으로 비교해요.
+[![버전 v1.2.0](https://img.shields.io/badge/Kinema-v1.2.0-ff692f?labelColor=171b21)](https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0)
+[![사용 허가서](https://img.shields.io/badge/License-EULA-435367?labelColor=171b21)](LICENSE.txt)
+[![공식 사이트](https://img.shields.io/badge/DotoriLab-Kinema-435367?labelColor=171b21)](https://dotorilab.github.io/Kinema/)
 
-<details>
-<summary>전체 소개 펼치기</summary>
+**[Windows 설치 파일 받기](https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe)** · [화면 도감 보기](https://dotorilab.github.io/Kinema/#workflow) · [릴리스 노트](https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0)
 
-<h3 align="center">부품을 이어 붙여 로봇을 만들고, 강화학습으로 과제를 달성시키세요.</h3>
+## 한눈에 보기
 
-<p align="center">
-  <b>조립 · 과제 · 학습 · 실험 노트</b><br>
-  네 단계가 한 앱에. 파이썬도, 개발 도구도, GPU도 필요 없어요. 설치파일 하나로 Windows에서 바로 돌아가요.
-</p>
+로봇 팔이 목표를 지나쳤다면 **정책 재생**에서 손끝의 궤적을 확인하세요. 실험 노트에서 두 번의 학습을 골라 성공률과 설정 차이를 비교할 수 있습니다.
 
-<p align="center">
-  <a href="https://dawnilove.github.io/Kinema/"><img src="https://img.shields.io/github/v/release/Dawnilove/Kinema?label=%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84&labelColor=121417&color=FF5A1F&style=for-the-badge" alt="최신 버전"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2C323B?labelColor=121417&style=for-the-badge" alt="Windows 10, 11">
-  <img src="https://img.shields.io/badge/GPU-%EB%B6%88%ED%95%84%EC%9A%94-2C323B?labelColor=121417&style=for-the-badge" alt="GPU 불필요">
-</p>
+![학습 화면에서 로봇 팔의 궤적과 성공률, 평균 보상을 함께 보는 모습](images/kinema-train.png)
 
-<p align="center">
-  <a href="https://github.com/Dawnilove/Kinema/releases/latest/download/Kinema-Setup.exe"><b>⬇ Kinema-Setup.exe 내려받기</b></a> ·
-  <a href="https://dawnilove.github.io/Kinema/">소개 사이트</a>
-</p>
+| 시작 화면 | 조립 |
+| --- | --- |
+| ![고정 팔, 바퀴 로봇, 4족 보행 틀](images/kinema-project.png) | ![부품 카드와 3D 조립 검사](images/kinema-assembly.png) |
+| **과제** | **실험 노트** |
+| ![목표가 나타날 공간을 정하는 과제 화면](images/kinema-scene.png) | ![실험별 곡선과 설정을 비교하는 실험 노트](images/kinema-monitor.png) |
 
-</details>
+## 주요 기능
 
-> 이 저장소는 **배포용**이에요. 설치파일과 사용 설명만 있고, 소스 코드는 공개하지 않아요.
+**v1.2.0부터 CAPEK의 이름이 Kinema로 바뀌었습니다.** 한 작업대 상단에서 네 가지 모드를 오갑니다.
 
-<p align="center">
-  <img src="images/kinema-train.png" alt="학습 화면: 지금 정책이 한 판 하는 3D 재생, 성공률 곡선, 지표 카드">
-</p>
+| 모드 | 할 수 있는 일 |
+| --- | --- |
+| 조립 | 몸체에 관절, 다리, 바퀴, 그리퍼를 붙입니다. PBR 3D 화면에서 연결과 치수를 검사합니다. URDF와 MJCF도 불러올 수 있습니다. |
+| 과제 | 도달(팔 뻗기), 이동, 균형, 걷기, 집어서 넣기, 배달 체인 중 하나를 고릅니다. 목표가 나타날 범위를 3D 상자로 지정합니다. |
+| 학습 | CPU에서 SAC, PPO, TD3를 실행합니다. 학습률을 고정하거나 선형으로 줄일 수 있습니다. 일시정지하거나 끝난 모델에서 이어서 학습할 수 있습니다. |
+| 실험 노트 | 두 실험의 곡선을 겹쳐 봅니다. 바꾼 설정과 진단 기록을 확인하고 메모를 남깁니다. |
 
-<table>
-  <tr>
-    <td width="50%"><img src="images/kinema-project.png" alt="시작 화면"><br><sub><b>시작</b> · 틀 카드로 바로 시작하는 첫 화면</sub></td>
-    <td width="50%"><img src="images/kinema-assembly.png" alt="조립 화면"><br><sub><b>조립</b> · 부품 카드로 붙이고, 3D에서 작업 부위와 목표를 확인해요</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="images/kinema-scene.png" alt="과제 화면"><br><sub><b>과제</b> · 과제를 고르고 목표가 나올 범위를 상자로 정해요</sub></td>
-    <td width="50%"><img src="images/kinema-monitor.png" alt="실험 노트"><br><sub><b>실험 노트</b> · 실험을 비교하고 메모와 AI 조언을 받아요</sub></td>
-  </tr>
-</table>
+- **4족 보행 프리셋 `quad_v2`**: 뒷다리 무릎이 뒤로 꺾이는 구조가 추가됐습니다. 기존 `quad`도 그대로 선택할 수 있습니다.
+- **정책 재생**: 학습 중인 로봇의 움직임을 3D로 보여 줍니다. 손끝 궤적, 자세 잔상, 여러 판 겹치기를 지원합니다. 느린 PC에서는 **보기**를 끄세요.
+- **AI 조언(선택)**: 동의하면 학습 설정과 지표 요약만 Anthropic으로 보냅니다. 파일 경로와 API 키는 보내지 않으며, 키는 Windows 자격 증명 관리자에 저장됩니다. 비용은 본인 계정에 청구되며, 제안은 직접 적용하고 학습을 시작합니다.
 
-## ✨ 이렇게 이어져요
+## 설치와 첫 실험
 
-| 단계 | 하는 일 |
-|---|---|
-| **1 조립** | 링크·관절·바퀴·다리·그리퍼를 카드로 이어 붙이고 3D에서 바로 확인해요. 잘못 붙이면 이유를 알려 줘요. URDF·MJCF 파일도 불러와요. |
-| **2 과제** | 팔 뻗기 · 이동 · 균형 · 걷기 · 집어서 옮기기 중에서 고르고, 목표가 나올 범위를 상자로 정해요. |
-| **3 학습** | 시작 버튼 하나로 강화학습(SAC·PPO·TD3)을 돌려요. 진행 띠·곡선·**정책 재생**이 실시간으로 움직이고, 일시정지도 되고, 창을 닫아도 학습은 계속돼요. |
-| **4 실험 노트** | 실험을 시간순으로 보고, 두 개를 골라 곡선과 바뀐 설정을 비교해요. 메모와 AI 조언도 한 장에 있어요. |
+Windows 10 또는 11 64비트가 필요합니다. 메모리는 8 GB 이상을 권장합니다. 디스크에 약 1 GB를 확보하세요. Python이나 개발 도구를 따로 설치할 필요가 없습니다. GPU가 없거나 3D가 안 되는 PC는 소프트웨어 방식으로 자동 전환합니다.
 
-- 🎬 **정책 재생**: 학습하는 동안 지금 정책이 한 판 하는 모습을 3D로 봐요. 손이 지난 길과 지나온 자세 잔상, 지난 판 겹쳐 보기도 돼요. 학습 결과에는 영향이 없어요.
-- 🩺 **자동 진단**: 학습이 막히면 원인 후보를 알려 주고, 안전한 것은 스스로 고쳐요.
-- 🤖 **AI 조언 (선택)**: 분석가 2명이 따로 기록을 보고, **의견이 같은 것만** 설정 제안으로 보여 줘요. 적용은 새 설정 파일로만 되고, 학습은 자동으로 시작하지 않아요.
-- 💾 **내 데이터는 내 PC에**: 모든 기록은 `문서\Kinema`에 저장돼요.
+> 설치 파일에 코드 서명이 없어 Windows에서 "알 수 없는 게시자" 경고가 뜰 수 있습니다. **추가 정보 → 실행**으로 진행하고, [공식 배포 페이지](https://github.com/DotoriLab/Kinema/releases/tag/v1.2.0)에서 출처와 SHA-256을 확인하세요.
 
-## ⬇ 설치
+1. [Kinema-Setup.exe](https://github.com/DotoriLab/Kinema/releases/download/v1.2.0/Kinema-Setup.exe) 약 160 MiB를 내려받습니다.
+2. 설치 파일을 실행합니다. 관리자 권한은 필요 없습니다. v1.1.0을 사용 중이면 기존 버전 위에 설치할 수 있습니다.
+3. 시작 메뉴에서 **Kinema**를 엽니다. **고정 팔** 틀을 고릅니다.
+4. **조립**에서 연결을 확인합니다. **과제**에서 **팔 뻗기**를 고릅니다.
+5. **학습**에서 학습을 시작합니다. 정책 재생에서 손끝이 목표에 가까워지는지 확인합니다.
 
-1. **Releases**에서 `Kinema-Setup.exe`를 내려받아요.
-2. 더블클릭해서 설치해요. 관리자 권한은 필요 없어요.
-3. "알 수 없는 게시자" 경고가 뜨면 **추가 정보 → 실행**을 눌러요. (코드 서명이 아직 없어요.)
-4. 시작 메뉴에서 **Kinema**를 열어요.
+## 데이터와 문제 해결
 
-지우려면 설정 → 앱에서 Kinema를 제거해요. 학습 기록(`문서\Kinema`)은 남아요.
+조립, 학습, 재생은 내 PC에서 실행됩니다. 앱을 제거해도 기록은 남습니다.
 
-## 🖥 필요한 것
-- Windows 10 또는 11, 64비트
-- 메모리 8 GB 이상 권장, 디스크 약 1 GB
-- GPU는 필요 없어요. 3D가 안 되는 PC에서는 소프트웨어 방식으로 자동 전환해요.
+| 기본 위치 | 내용 |
+| --- | --- |
+| `문서\Kinema\runs` | 학습 기록과 학습된 모델 |
+| `문서\Kinema\my_configs` | 저장한 로봇 설정 |
+| `문서\Kinema\logs` | 실행 기록과 오류 로그 |
 
-## 📁 내 데이터는 어디에 저장되나
+기존 `문서\CAPEK` 폴더가 있으면 그대로 사용합니다. 저장 위치는 환경 변수 `KINEMA_DATA_DIR`로 지정합니다. 기존 `CAPEK_DATA_DIR`도 인식합니다.
 
-`문서\Kinema` 폴더예요. (예전 버전이 만든 `문서\CAPEK` 폴더가 있으면 그것을 그대로 써요.)
+- 오류가 나면 `logs\gui.log`를 확인하세요. 민감한 정보를 지운 뒤 재현 순서와 오류 문구를 [이슈](https://github.com/DotoriLab/Kinema/issues)에 남겨 주세요.
+- 보안 문제는 [보안 안내](SECURITY.md)에 따라 비공개로 제보해 주세요.
 
-| 폴더 | 내용 |
-|---|---|
-| `runs\` | 학습 기록과 학습된 두뇌 |
-| `my_configs\` | 조립 화면에서 저장한 설정 |
-| `logs\` | 문제가 생겼을 때 볼 로그 |
+## 문서와 라이선스
 
-다른 폴더를 쓰려면 환경변수 `KINEMA_DATA_DIR`을 설정해요.
+[공식 사이트](https://dotorilab.github.io/Kinema/) · [화면별 기능 안내](https://dotorilab.github.io/Kinema/#features) · [전체 릴리스](https://github.com/DotoriLab/Kinema/releases) · [사용 허가서](LICENSE.txt)
 
-## 🤖 AI 조언 (선택)
-- 실험 노트의 **AI 조언 받기** 버튼으로 써요. 본인의 Anthropic API 키가 필요해요.
-- 처음 쓸 때 안내를 읽고 동의해야 해요. 학습 설정과 지표 요약이 Anthropic으로 전송돼요. **파일 경로와 API 키는 보내지 않아요.**
-- 비용은 본인의 Anthropic 계정에 청구돼요. 호출 전에 예상 비용을 보여 주고 확인을 받아요. 한 번에 약 $0.1~0.3이에요.
-- API 키는 Windows 자격 증명 관리자에 저장해요. 파일에는 저장하지 않아요.
-- 조언은 참고용이에요. 자동으로 적용하거나 학습을 시작하지 않아요.
+이 저장소는 설치 파일과 사용 안내를 배포합니다. 소스 코드는 공개하지 않습니다. 개인 학습, 교육, 연구 목적으로 무료로 사용할 수 있습니다. 수정, 역공학, 재배포, 상업적 사용은 허용하지 않습니다.
 
-## 🛟 문제가 생기면
-1. `문서\Kinema\logs\gui.log`를 열어요.
-2. 로그와 화면 문구를 [이슈](https://github.com/Dawnilove/Kinema/issues)에 적어 주세요.
-3. 보안 문제는 [SECURITY.md](SECURITY.md)를 봐 주세요.
+---
 
-## 알려진 한계
-- Windows만 지원해요. 다른 운영체제는 나중에 넓혀요.
-- 코드 서명이 없어 첫 실행에 경고가 떠요. 일부 백신이 새 프로그램을 의심할 수 있어요.
-- 학습은 CPU로 해요. 큰 과제는 오래 걸려요.
-
-## 📄 라이선스
-개인 학습·교육·연구 목적은 무료예요. 재배포, 수정, 역공학, 상업적 사용은 허용하지 않아요. 보증은 없어요. 전문은 [LICENSE.txt](LICENSE.txt)를 봐 주세요.
+**DotoriLab** · [Beot](https://dotorilab.github.io/Beot/) · [clew](https://dotorilab.github.io/clew/) · [Sky_Farm](https://dotorilab.github.io/Sky_Farm/) · [JetDeck](https://dotorilab.github.io/JetDeck/) · [Kinema](https://dotorilab.github.io/Kinema/)
